@@ -88,9 +88,15 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 
 function Logo() {
   return (
-    <button className="flex items-center text-left" aria-label="홈으로">
-      <span className="grid h-9 w-9 place-items-center rounded-full bg-[#245B85] text-[#FFFFFF]">
-        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4"><path d="M12 21V9m0 4c-5 0-7-3-7-7 5 0 7 3 7 7Zm0 3c5 0 7-3 7-7-5 0-7 3-7 7Z" /></svg>
+    <button className="flex items-center gap-3 text-left" aria-label="홈으로">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#245B85] text-[#FFFFFF]">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
+          <path d="M12 21V9m0 4c-5 0-7-3-7-7 5 0 7 3 7 7Zm0 3c5 0 7-3 7-7-5 0-7 3-7 7Z" />
+        </svg>
+      </span>
+
+      <span className="whitespace-nowrap font-serif text-xl font-bold tracking-tight text-[#183D5B]">
+        Birth Palette
       </span>
     </button>
   );
@@ -173,6 +179,7 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
   const [keywords, setKeywords] = useState<string[]>([]);
   const [keyword, setKeyword] = useState("");
   const [notice, setNotice] = useState("");
+  const [loginNoticeOpen, setLoginNoticeOpen] = useState(false);
 
   const addKeyword = (word = keyword) => {
     const clean = word.trim();
@@ -193,21 +200,24 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
 
   const save = () => {
     if (!result) return;
+
     if (!loggedIn) {
-      setNotice("이 기능은 로그인하면 사용할 수 있어요!");
+      setNotice("");
+      setLoginNoticeOpen(true);
       return;
     }
+
     onSave(result);
     setNotice("보관함에 날짜를 저장했어요.");
   };
 
   return (
     <main>
-      <section className="relative overflow-hidden px-5 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-20">
+      <section className="relative overflow-hidden px-5 pb-14 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
         <div className="pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-[#CFE8F7]/45 blur-3xl" />
         <div className="mx-auto max-w-6xl">
           <div className="max-w-2xl">
-            <h1 className="font-serif text-[2.65rem] font-semibold leading-[1.08] tracking-[-0.045em] text-[#183D5B] sm:text-6xl">나의 생일 정보</h1>
+            <h1 className="font-serif text-[2.65rem] font-semibold leading-[1.08] tracking-[-0.045em] text-[#183D5B] sm:text-6xl">Birth Palette</h1>
           </div>
 
           <div className="mt-10 max-w-3xl rounded-[28px] border border-[#D4E3ED] bg-[#FFFFFF]/90 p-3 shadow-[0_18px_60px_rgba(43,91,126,0.10)] sm:mt-12 sm:p-5">
@@ -240,14 +250,27 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
               </div>
             )}
           </div>
-          {notice && <div className="mt-4 inline-flex rounded-full bg-[#245B85] px-4 py-2 text-sm text-white shadow-lg">{notice}{!loggedIn && notice.includes("로그인") && <button className="ml-3 underline underline-offset-2" onClick={onLogin}>로그인</button>}</div>}
+          {notice && (
+            <div className="mt-4 inline-flex rounded-full bg-[#245B85] px-4 py-2 text-sm text-white shadow-lg">
+              {notice}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="border-y border-[#D7E5EE] bg-[#F1F7FB] px-5 py-14 sm:px-8 sm:py-20">
+      <section className="border-y border-[#D7E5EE] bg-[#F1F7FB] px-5 py-6 sm:px-8 sm:py-8">
         <div className="mx-auto max-w-6xl">
           <div className="mb-7 flex items-end justify-between gap-4">
-            <div><span className="eyebrow">{result ? `${result.month}월 ${result.day}일` : "선택한 날짜"}</span><h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#183D5B]">조회 결과</h2></div>
+            <div>
+              {result && (
+                <span className="eyebrow">
+                  {result.month}월 {result.day}일
+                </span>
+              )}
+              <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#183D5B]">
+                조회 결과
+              </h2>
+            </div>
             {result && <button onClick={save} className="outline-btn"><Icon name="bookmark" size={17} /> 저장하기</button>}
           </div>
           {result ? <ResultCards result={result} /> : (
@@ -261,6 +284,16 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
           <ColorCalendar month={month} />
         </div>
       </section>
+
+      {loginNoticeOpen && (
+        <LoginNoticeModal
+          onClose={() => setLoginNoticeOpen(false)}
+          onLogin={() => {
+            setLoginNoticeOpen(false);
+            onLogin();
+          }}
+        />
+      )}
     </main>
   );
 }
@@ -301,6 +334,71 @@ function MyPage({ saved, onOpen, onImage }: { saved: SavedDate[]; onOpen: (r: Sa
         {saved.length === 0 && <div className="col-span-full rounded-3xl border border-dashed border-[#BCD2E0] py-20 text-center text-[#7891A3]">아직 저장한 날짜가 없어요.</div>}
       </div>
     </main>
+  );
+}
+
+function LoginNoticeModal({
+  onClose,
+  onLogin,
+}: {
+  onClose: () => void;
+  onLogin: () => void;
+}) {
+  return (
+    <div
+      className="modal-backdrop"
+      onClick={onClose}
+    >
+      <div
+        className="modal max-w-sm text-center"
+        role="dialog"
+        aria-modal="true"
+        aria-label="로그인 안내"
+        onClick={(e) => e.stopPropagation()}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onClose();
+        }}
+      >
+        <button
+          type="button"
+          className="modal-close"
+          aria-label="닫기"
+          onClick={onClose}
+        >
+          <Icon name="close" />
+        </button>
+
+        <div className="mb-5 mt-3 flex justify-center text-[#245B85]">
+          <svg
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <rect x="5" y="10" width="14" height="11" rx="3" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            <path d="M12 14v3" />
+          </svg>
+        </div>
+
+        <p className="text-base font-semibold leading-relaxed text-[#183D5B]">
+          이 기능은 로그인하면 사용할 수 있어요!
+        </p>
+
+        <button
+          type="button"
+          className="primary-btn mt-6 w-full"
+          onClick={onLogin}
+          autoFocus
+        >
+          로그인
+        </button>
+      </div>
+    </div>
   );
 }
 
