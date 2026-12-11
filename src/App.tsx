@@ -1,4 +1,4 @@
-import { ChangeEvent, ReactNode, useEffect, useMemo, useState } from "react";
+import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 import flowerImage from "./assets/peony-editorial.png";
 
 type Result = {
@@ -298,16 +298,75 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
   );
 }
 
-function MyPage({ saved, onOpen, onImage }: { saved: SavedDate[]; onOpen: (r: SavedDate) => void; onImage: (id: number, image: string) => void }) {
+function MyPage({
+  savedCount,
+  onOpenArchive,
+}: {
+  savedCount: number;
+  onOpenArchive: () => void;
+}) {
   return (
-    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
-      <h1 className="font-serif text-4xl font-semibold tracking-[-0.04em] text-[#183D5B] sm:text-5xl">마이페이지</h1>
+    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
+      <h1 className="font-serif text-4xl font-semibold tracking-[-0.04em] text-[#183D5B] sm:text-5xl">
+        마이페이지
+      </h1>
 
-      <button className="archive-banner mt-10 w-full text-left">
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E3F0F8] text-[#2F678F]"><Icon name="archive" /></span>
-        <span className="flex-1"><strong className="block text-lg text-[#204E70]">보관함</strong><small className="mt-1 block text-[#7890A1]">저장한 날짜 {saved.length}개</small></span>
+      <button
+        type="button"
+        className="archive-banner mt-8 w-full text-left"
+        onClick={onOpenArchive}
+      >
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E3F0F8] text-[#2F678F]">
+          <Icon name="archive" />
+        </span>
+
+        <span className="flex-1">
+          <strong className="block text-lg text-[#204E70]">
+            보관함
+          </strong>
+
+          <small className="mt-1 block text-[#7890A1]">
+            저장한 날짜 {savedCount}개
+          </small>
+        </span>
+
         <Icon name="chevron" />
       </button>
+    </main>
+  );
+}
+
+function ArchivePage({
+  saved,
+  onOpen,
+  onImage,
+  onBack,
+}: {
+  saved: SavedDate[];
+  onOpen: (r: SavedDate) => void;
+  onImage: (id: number, image: string) => void;
+  onBack: () => void;
+}) {
+  return (
+    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#456B84]"
+      >
+        <span className="rotate-180">
+          <Icon name="chevron" size={18} />
+        </span>
+        마이페이지
+      </button>
+
+      <h1 className="font-serif text-4xl font-semibold tracking-[-0.04em] text-[#183D5B] sm:text-5xl">
+        보관함
+      </h1>
+
+      <p className="mt-2 text-sm text-[#7890A1]">
+        저장한 날짜 {saved.length}개
+      </p>
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {saved.map((item) => (
@@ -402,17 +461,72 @@ function LoginNoticeModal({
   );
 }
 
-function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin: () => void }) {
+function LoginModal({
+  onClose,
+  onLogin,
+}: {
+  onClose: () => void;
+  onLogin: () => void;
+}) {
   return (
     <div className="modal-backdrop" onMouseDown={onClose}>
-      <div className="modal max-w-md" onMouseDown={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}><Icon name="close" /></button>
-        <div className="mb-6"><h2 className="font-serif text-3xl font-semibold text-[#183D5B]">로그인</h2><p className="mt-3 text-sm leading-6 text-[#667D8F]">저장 기능과 마이페이지를 이용할 수 있습니다.</p></div>
-        <label className="field"><span>이메일</span><input type="email" placeholder="이메일을 입력해 주세요" /></label>
-        <label className="field mt-3"><span>비밀번호</span><input type="password" placeholder="6자 이상 입력" /></label>
-        <button className="primary-btn mt-5 w-full" onClick={onLogin}>데모 계정으로 로그인</button>
-        <p className="mt-4 text-center text-xs text-[#8097A8]">현재는 체험용 로그인으로 동작합니다.</p>
-      </div>
+      <form
+        className="modal max-w-md"
+        onMouseDown={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onLogin();
+        }}
+        noValidate
+      >
+        <button
+          type="button"
+          className="modal-close"
+          onClick={onClose}
+          aria-label="닫기"
+        >
+          <Icon name="close" />
+        </button>
+
+        <div className="mb-6">
+          <h2 className="font-serif text-3xl font-semibold text-[#183D5B]">
+            로그인
+          </h2>
+
+          <p className="mt-3 text-sm leading-6 text-[#667D8F]">
+            저장 기능과 마이페이지를 이용할 수 있습니다.
+          </p>
+        </div>
+
+        <label className="field">
+          <span>이메일</span>
+          <input
+            type="email"
+            placeholder="이메일을 입력해 주세요"
+            autoComplete="email"
+          />
+        </label>
+
+        <label className="field mt-3">
+          <span>비밀번호</span>
+          <input
+            type="password"
+            placeholder="6자 이상 입력"
+            autoComplete="current-password"
+          />
+        </label>
+
+        <button
+          type="submit"
+          className="primary-btn mt-5 w-full"
+        >
+          데모 계정으로 로그인
+        </button>
+
+        <p className="mt-4 text-center text-xs text-[#8097A8]">
+          현재는 체험용 로그인으로 동작합니다.
+        </p>
+      </form>
     </div>
   );
 }
@@ -439,7 +553,18 @@ function DetailModal({ item, onClose }: { item: SavedDate; onClose: () => void }
 }
 
 export default function App() {
-  const [page, setPage] = useState<"home" | "mypage">("home");
+  const handleAuthClick = () => {
+    if (loggedIn) {
+      setLoggedIn(false);
+      setDetail(null);
+      setPage("home");
+    } else {
+      setLoginOpen(true);
+    }
+  };
+  const [page, setPage] = useState<
+  "home" | "mypage" | "archive"
+>("home");
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [detail, setDetail] = useState<SavedDate | null>(null);
@@ -456,29 +581,30 @@ export default function App() {
     setSaved([{ ...result, id: Date.now() }, ...saved]);
   };
 
-  const content = useMemo(() => page === "home"
-    ? <MainPage loggedIn={loggedIn} onSave={saveResult} onLogin={() => setLoginOpen(true)} />
-    : <MyPage saved={saved} onOpen={setDetail} onImage={(id, image) => setSaved(saved.map((v) => v.id === id ? { ...v, image } : v))} />, [page, loggedIn, saved]);
-
-  return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#203E55]">
-      <header className="sticky top-0 z-30 border-b border-[#DCE8F0] bg-[#FFFFFF]/90 px-5 backdrop-blur-xl sm:px-8">
-        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between">
-          <div onClick={() => setPage("home")}><Logo /></div>
-          <nav className="hidden items-center gap-2 sm:flex">
-            {loggedIn && <button className={`nav-btn ${page === "mypage" ? "selected" : ""}`} onClick={() => setPage("mypage")}><Icon name="user" size={18} /> 마이페이지</button>}
-            <button className="login-btn" onClick={() => loggedIn ? setLoggedIn(false) : setLoginOpen(true)}>{loggedIn ? "로그아웃" : "로그인"}</button>
-          </nav>
-          <button className="login-btn sm:hidden" onClick={() => loggedIn ? setLoggedIn(false) : setLoginOpen(true)}>{loggedIn ? "로그아웃" : "로그인"}</button>
-        </div>
-      </header>
-      {content}
-      {loggedIn && <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-[#D5E4EE] bg-[#FFFFFF]/95 px-4 py-2 backdrop-blur-lg sm:hidden">
-        <button className={`mobile-nav ${page === "home" ? "active" : ""}`} onClick={() => setPage("home")}><Icon name="home" size={19} />홈</button>
-        <button className={`mobile-nav ${page === "mypage" ? "active" : ""}`} onClick={() => setPage("mypage")}><Icon name="user" size={19} />마이페이지</button>
-      </nav>}
-      {loginOpen && <LoginModal onClose={() => setLoginOpen(false)} onLogin={() => { setLoggedIn(true); setLoginOpen(false); }} />}
-      {detail && <DetailModal item={detail} onClose={() => setDetail(null)} />}
-    </div>
-  );
+  const content =
+    page === "home" ? (
+      <MainPage
+        loggedIn={loggedIn}
+        onSave={saveResult}
+        onLogin={() => setLoginOpen(true)}
+      />
+    ) : page === "mypage" ? (
+      <MyPage
+        savedCount={saved.length}
+        onOpenArchive={() => setPage("archive")}
+      />
+    ) : (
+      <ArchivePage
+        saved={saved}
+        onOpen={setDetail}
+        onBack={() => setPage("mypage")}
+        onImage={(id, image) =>
+          setSaved((prev) =>
+            prev.map((v) =>
+              v.id === id ? { ...v, image } : v
+            )
+          )
+        }
+      />
+    );
 }
