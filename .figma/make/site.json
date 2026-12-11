@@ -1,0 +1,10 @@
+{
+  "description": "Discover birth flowers, meanings, birthstones, and colors by date or personality keywords, then save favorite results with photos in a personal collection.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
