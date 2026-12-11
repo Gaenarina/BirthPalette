@@ -54,6 +54,8 @@
     font-weight: 600;
     color: #6f8799;
     transition: 180ms ease;
+    white-space: nowrap;
+    word-break: keep-all;
   }
 
   .tab.active {

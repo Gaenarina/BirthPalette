@@ -240,9 +240,9 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
 
   return (
     <main>
-      <section className="relative overflow-hidden px-5 pb-14 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
-        <div className="pointer-events-none absolute -right-20 top-0 h-80 w-80 rounded-full bg-[#CFE8F7]/45 blur-3xl" />
-        <div className="mx-auto max-w-6xl">
+      <section className="relative isolate overflow-hidden px-5 pb-14 pt-6 sm:px-8 sm:pb-20 sm:pt-10">
+        <div className="pointer-events-none absolute -z-10 -right-20 top-0 h-80 w-80 rounded-full bg-[#CFE8F7]/45 blur-3xl" />
+        <div className="relative z-10 mx-auto max-w-6xl">
           <div className="max-w-2xl">
             <h1 className="font-serif text-[2.65rem] font-semibold leading-[1.08] tracking-[-0.045em] text-[#183D5B] sm:text-6xl">Birth Palette</h1>
           </div>
