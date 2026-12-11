@@ -20,6 +20,14 @@ type Profile = {
   image?: string;
 };
 
+type Toast = {
+  message: string;
+  action?: {
+    label: string;
+    onClick: () => void;
+  };
+};
+
 const flowers = [
   ["스노드롭", "희망과 위로"],
   ["프림로즈", "젊은 날의 사랑"],
@@ -93,6 +101,12 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
         <circle cx="12" cy="12" r="3" />
         <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" />
         <circle cx="12" cy="12" r="7" />
+      </>
+    ),
+    trash: (
+      <>
+        <path d="M3 6h18M9 6V3h6v3" />
+        <path d="M5 6l1 15h12l1-15M10 10v7M14 10v7" />
       </>
     ),
   };
@@ -214,14 +228,14 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
   const save = () => {
     if (!result) return;
 
+    setNotice("");
+
     if (!loggedIn) {
-      setNotice("");
       setLoginNoticeOpen(true);
       return;
     }
 
     onSave(result);
-    setNotice("보관함에 날짜를 저장했어요.");
   };
 
   return (
@@ -488,14 +502,34 @@ function ArchivePage({
   onOpen,
   onImage,
   onBack,
+  onDelete,
 }: {
   saved: SavedDate[];
   onOpen: (r: SavedDate) => void;
   onImage: (id: number, image: string) => void;
   onBack: () => void;
+  onDelete: (id: number) => void;
 }) {
+  const [deleteTarget, setDeleteTarget] =
+    useState<SavedDate | null>(null);
+
+  useEffect(() => {
+    if (!deleteTarget) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setDeleteTarget(null);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () =>
+      window.removeEventListener("keydown", handleKeyDown);
+  }, [deleteTarget]);
+
   return (
-    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-12 sm:px-8 sm:py-20">
+    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
       <button
         type="button"
         onClick={onBack}
@@ -517,28 +551,148 @@ function ArchivePage({
 
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {saved.map((item) => (
-          <article key={item.id} className="date-card">
-            <button className="block w-full text-left" onClick={() => onOpen(item)}>
-              <div className="relative h-52 overflow-hidden bg-[#E5F0F7]">
-                {item.image || item.flower === "작약" ? <img src={item.image || flowerImage} className="h-full w-full object-cover" alt={`${item.month}월 ${item.day}일 대표`} /> : <div className="grid h-full place-items-center text-[#7F99AB]"><Icon name="archive" size={32} /></div>}
-                <span className="absolute left-4 top-4 rounded-full bg-[#FFFFFF]/90 px-3 py-1 text-xs font-semibold text-[#2F678F]">{item.flower}</span>
-              </div>
-              <div className="p-5"><h3 className="font-serif text-2xl font-semibold text-[#183D5B]">{item.month}월 {item.day}일</h3><p className="mt-1 text-sm text-[#6D8495]">{item.meaning}</p></div>
+          <article
+            key={item.id}
+            className="date-card relative"
+          >
+            {/* 삭제 버튼 */}
+            <button
+              type="button"
+              aria-label={`${item.month}월 ${item.day}일 삭제`}
+              title="날짜 삭제"
+              className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-[#456B84] shadow-sm transition hover:bg-red-50 hover:text-red-600"
+              onClick={() => setDeleteTarget(item)}
+            >
+              <Icon name="trash" size={18} />
             </button>
+
+            {/* 날짜 카드 상세 보기 */}
+            <button
+              type="button"
+              className="block w-full text-left"
+              onClick={() => onOpen(item)}
+            >
+              <div className="relative h-52 overflow-hidden bg-[#E5F0F7]">
+                {item.image || item.flower === "작약" ? (
+                  <img
+                    src={item.image || flowerImage}
+                    className="h-full w-full object-cover"
+                    alt={`${item.month}월 ${item.day}일 대표`}
+                  />
+                ) : (
+                  <div className="grid h-full place-items-center text-[#7F99AB]">
+                    <Icon name="archive" size={32} />
+                  </div>
+                )}
+
+                <span className="absolute left-4 top-4 rounded-full bg-[#FFFFFF]/90 px-3 py-1 text-xs font-semibold text-[#2F678F]">
+                  {item.flower}
+                </span>
+              </div>
+
+              <div className="p-5">
+                <h3 className="font-serif text-2xl font-semibold text-[#183D5B]">
+                  {item.month}월 {item.day}일
+                </h3>
+                <p className="mt-1 text-sm text-[#6D8495]">
+                  {item.meaning}
+                </p>
+              </div>
+            </button>
+
+            {/* 대표 이미지 설정 */}
             <label className="mx-5 mb-5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#D3E3ED] py-2.5 text-xs font-semibold text-[#456B84] hover:bg-[#F2F8FC]">
-              <Icon name="upload" size={15} /> 대표 이미지 설정
-              <input type="file" accept="image/*" className="hidden" onChange={(e: ChangeEvent<HTMLInputElement>) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = () => onImage(item.id, String(reader.result));
-                reader.readAsDataURL(file);
-              }} />
+              <Icon name="upload" size={15} />
+              대표 이미지 설정
+
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+
+                  const reader = new FileReader();
+
+                  reader.onload = () =>
+                    onImage(item.id, String(reader.result));
+
+                  reader.readAsDataURL(file);
+                }}
+              />
             </label>
           </article>
         ))}
-        {saved.length === 0 && <div className="col-span-full rounded-3xl border border-dashed border-[#BCD2E0] py-20 text-center text-[#7891A3]">아직 저장한 날짜가 없어요.</div>}
+
+        {saved.length === 0 && (
+          <div className="col-span-full rounded-3xl border border-dashed border-[#BCD2E0] py-20 text-center text-[#7891A3]">
+            아직 저장한 날짜가 없어요.
+          </div>
+        )}
       </div>
+
+      {/* 날짜 삭제 확인 모달 */}
+      {deleteTarget && (
+        <div
+          className="modal-backdrop"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            className="modal max-w-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="modal-close"
+              aria-label="닫기"
+              onClick={() => setDeleteTarget(null)}
+            >
+              <Icon name="close" />
+            </button>
+
+            <h2
+              id="delete-modal-title"
+              className="font-serif text-2xl font-semibold text-[#183D5B]"
+            >
+              날짜 삭제
+            </h2>
+
+            <p className="mt-5 text-lg font-semibold text-[#183D5B]">
+              {deleteTarget.month}월 {deleteTarget.day}일
+            </p>
+
+            <p className="mt-2 text-sm leading-relaxed text-[#62788A]">
+              보관함에서 해당 날짜를 삭제하시겠어요?
+            </p>
+
+            <div className="mt-6 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                autoFocus
+                className="rounded-xl border border-[#D3E3ED] py-3 text-sm font-semibold text-[#456B84] hover:bg-[#F1F7FB]"
+                onClick={() => setDeleteTarget(null)}
+              >
+                취소
+              </button>
+
+              <button
+                type="button"
+                className="rounded-xl bg-[#B94A4A] py-3 text-sm font-semibold text-white transition hover:bg-[#A13D3D]"
+                onClick={() => {
+                  onDelete(deleteTarget.id);
+                  setDeleteTarget(null);
+                }}
+              >
+                삭제
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
@@ -876,6 +1030,7 @@ export default function App() {
   });
 
 const [profileOpen, setProfileOpen] = useState(false);
+const [toast, setToast] = useState<Toast | null>(null);
 
   const [saved, setSaved] = useState<SavedDate[]>(() => {
     try {
@@ -898,19 +1053,58 @@ const [profileOpen, setProfileOpen] = useState(false);
     }
   }, [saved]);
 
-  const saveResult = (result: Result) => {
-    setSaved((prev) => {
-      if (
-        prev.some(
-          (v) =>
-            v.month === result.month &&
-            v.day === result.day
-        )
-      ) {
-        return prev;
-      }
+  useEffect(() => {
+    if (!toast) return;
 
-      return [{ ...result, id: Date.now() }, ...prev];
+    const timer = window.setTimeout(() => {
+      setToast(null);
+    }, 3000);
+
+    return () => window.clearTimeout(timer);
+  }, [toast]);
+
+  const saveResult = (result: Result) => {
+    const isDuplicate = saved.some(
+      (v) =>
+        v.month === result.month &&
+        v.day === result.day
+    );
+
+    const archiveAction = {
+      label: "보관함으로 가기",
+      onClick: () => {
+        setToast(null);
+        setPage("archive");
+      },
+    };
+
+    if (isDuplicate) {
+      setToast({
+        message: "이미 보관함에 저장된 날짜예요.",
+        action: archiveAction,
+      });
+
+      return;
+    }
+
+    setSaved((prev) => [
+      { ...result, id: Date.now() },
+      ...prev,
+    ]);
+
+    setToast({
+      message: "보관함에 날짜를 저장했어요.",
+      action: archiveAction,
+    });
+  };
+
+  const deleteResult = (id: number) => {
+    setSaved((prev) =>
+      prev.filter((v) => v.id !== id)
+    );
+
+    setToast({
+      message: "보관함에서 날짜를 삭제했어요.",
     });
   };
 
@@ -919,6 +1113,7 @@ const [profileOpen, setProfileOpen] = useState(false);
       setLoggedIn(false);
       setDetail(null);
       setProfileOpen(false);
+      setToast(null);
       setPage("home");
     } else {
       setLoginOpen(true);
@@ -955,6 +1150,7 @@ const [profileOpen, setProfileOpen] = useState(false);
         saved={saved}
         onOpen={setDetail}
         onBack={() => setPage("mypage")}
+        onDelete={deleteResult}
         onImage={(id, image) =>
           setSaved((prev) =>
             prev.map((v) =>
@@ -1035,6 +1231,29 @@ const [profileOpen, setProfileOpen] = useState(false);
         </nav>
       )}
 
+      {/* Toast 알림 */}
+      {toast && (
+        <div
+          className={`toast-container ${
+            loggedIn ? "toast-logged-in" : ""
+          }`}
+        >
+          <div className="toast">
+            <span role="status">{toast.message}</span>
+
+            {toast.action && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={toast.action.onClick}
+              >
+                {toast.action.label}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* 로그인 모달 */}
       {loginOpen && (
         <LoginModal
@@ -1051,7 +1270,13 @@ const [profileOpen, setProfileOpen] = useState(false);
         <ProfileModal
           profile={profile}
           onClose={() => setProfileOpen(false)}
-          onSave={setProfile}
+          onSave={(updatedProfile) => {
+            setProfile(updatedProfile);
+
+            setToast({
+              message: "프로필을 수정했어요.",
+            });
+          }}
         />
       )}
 
