@@ -520,7 +520,7 @@ function LoginModal({
           type="submit"
           className="primary-btn mt-5 w-full"
         >
-          데모 계정으로 로그인
+          로그인
         </button>
 
         <p className="mt-4 text-center text-xs text-[#8097A8]">
@@ -552,7 +552,53 @@ function DetailModal({ item, onClose }: { item: SavedDate; onClose: () => void }
   );
 }
 
+
 export default function App() {
+  const [page, setPage] = useState<
+    "home" | "mypage" | "archive"
+  >("home");
+
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [detail, setDetail] = useState<SavedDate | null>(null);
+
+  const [saved, setSaved] = useState<SavedDate[]>(() => {
+    try {
+      return JSON.parse(
+        localStorage.getItem("bloomday-saved") || "[]"
+      );
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        "bloomday-saved",
+        JSON.stringify(saved)
+      );
+    } catch {
+      // Images may exceed local storage in this demo.
+    }
+  }, [saved]);
+
+  const saveResult = (result: Result) => {
+    setSaved((prev) => {
+      if (
+        prev.some(
+          (v) =>
+            v.month === result.month &&
+            v.day === result.day
+        )
+      ) {
+        return prev;
+      }
+
+      return [{ ...result, id: Date.now() }, ...prev];
+    });
+  };
+
   const handleAuthClick = () => {
     if (loggedIn) {
       setLoggedIn(false);
@@ -562,24 +608,9 @@ export default function App() {
       setLoginOpen(true);
     }
   };
-  const [page, setPage] = useState<
-  "home" | "mypage" | "archive"
->("home");
-  const [loggedIn, setLoggedIn] = useState(false);
-  const [loginOpen, setLoginOpen] = useState(false);
-  const [detail, setDetail] = useState<SavedDate | null>(null);
-  const [saved, setSaved] = useState<SavedDate[]>(() => {
-    try { return JSON.parse(localStorage.getItem("bloomday-saved") || "[]"); } catch { return []; }
-  });
 
-  useEffect(() => {
-    try { localStorage.setItem("bloomday-saved", JSON.stringify(saved)); } catch { /* Images may exceed local storage in this demo. */ }
-  }, [saved]);
-
-  const saveResult = (result: Result) => {
-    if (saved.some((v) => v.month === result.month && v.day === result.day)) return;
-    setSaved([{ ...result, id: Date.now() }, ...saved]);
-  };
+  const isMyPage =
+    page === "mypage" || page === "archive";
 
   const content =
     page === "home" ? (
@@ -607,4 +638,95 @@ export default function App() {
         }
       />
     );
+
+  return (
+    <div className="min-h-screen bg-[#FFFFFF] text-[#203E55]">
+      <header className="sticky top-0 z-30 border-b border-[#DCE8F0] bg-[#FFFFFF]/90 px-5 backdrop-blur-xl sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between">
+          <div onClick={() => setPage("home")}>
+            <Logo />
+          </div>
+
+          {/* PC 및 태블릿 상단바 */}
+          <nav className="hidden items-center gap-2 sm:flex">
+            <button
+              className="login-btn"
+              onClick={handleAuthClick}
+            >
+              {loggedIn ? "로그아웃" : "로그인"}
+            </button>
+
+            {loggedIn && (
+              <button
+                className={`nav-btn ${
+                  isMyPage ? "selected" : ""
+                }`}
+                onClick={() => setPage("mypage")}
+              >
+                <Icon name="user" size={18} />
+                마이페이지
+              </button>
+            )}
+          </nav>
+
+          {/* 모바일 로그인 및 로그아웃 */}
+          <button
+            className="login-btn sm:hidden"
+            onClick={handleAuthClick}
+          >
+            {loggedIn ? "로그아웃" : "로그인"}
+          </button>
+        </div>
+      </header>
+
+      {/* 페이지 렌더링 */}
+      <div className={loggedIn ? "pb-20 sm:pb-0" : ""}>
+        {content}
+      </div>
+
+      {/* 모바일 하단바 */}
+      {loggedIn && (
+        <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-[#D5E4EE] bg-[#FFFFFF]/95 px-4 py-2 backdrop-blur-lg sm:hidden">
+          <button
+            className={`mobile-nav ${
+              page === "home" ? "active" : ""
+            }`}
+            onClick={() => setPage("home")}
+          >
+            <Icon name="home" size={19} />
+            홈
+          </button>
+
+          <button
+            className={`mobile-nav ${
+              isMyPage ? "active" : ""
+            }`}
+            onClick={() => setPage("mypage")}
+          >
+            <Icon name="user" size={19} />
+            마이페이지
+          </button>
+        </nav>
+      )}
+
+      {/* 로그인 모달 */}
+      {loginOpen && (
+        <LoginModal
+          onClose={() => setLoginOpen(false)}
+          onLogin={() => {
+            setLoggedIn(true);
+            setLoginOpen(false);
+          }}
+        />
+      )}
+
+      {/* 날짜 상세 정보 모달 */}
+      {detail && (
+        <DetailModal
+          item={detail}
+          onClose={() => setDetail(null)}
+        />
+      )}
+    </div>
+  );
 }
