@@ -14,6 +14,12 @@ type Result = {
 
 type SavedDate = Result & { id: number; image?: string };
 
+type Profile = {
+  nickname: string;
+  email: string;
+  image?: string;
+};
+
 const flowers = [
   ["스노드롭", "희망과 위로"],
   ["프림로즈", "젊은 날의 사랑"],
@@ -82,6 +88,13 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
     chevron: <path d="m9 18 6-6-6-6" />,
     upload: <><path d="M12 16V4m0 0L7 9m5-5 5 5" /><path d="M5 14v6h14v-6" /></>,
     sparkle: <><path d="M12 3c.5 4.8 2.2 6.5 7 7-4.8.5-6.5 2.2-7 7-.5-4.8-2.2-6.5-7-7 4.8-.5 6.5-2.2 7-7Z" /><path d="M19 16c.2 1.8.9 2.5 2.7 2.7-1.8.2-2.5.9-2.7 2.7-.2-1.8-.9-2.5-2.7-2.7 1.8-.2 2.5-.9 2.7-2.7Z" /></>,
+    settings: (
+      <>
+        <circle cx="12" cy="12" r="3" />
+        <path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2" />
+        <circle cx="12" cy="12" r="7" />
+      </>
+    ),
   };
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
@@ -298,12 +311,19 @@ function MainPage({ loggedIn, onSave, onLogin }: { loggedIn: boolean; onSave: (r
   );
 }
 
+
 function MyPage({
   savedCount,
+  profile,
   onOpenArchive,
+  onOpenSettings,
+  onEditProfile,
 }: {
   savedCount: number;
+  profile: Profile;
   onOpenArchive: () => void;
+  onOpenSettings: () => void;
+  onEditProfile: () => void;
 }) {
   return (
     <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
@@ -311,27 +331,154 @@ function MyPage({
         마이페이지
       </h1>
 
+      <div className="mt-8 space-y-4">
+        {/* 내 프로필 */}
+        <section className="rounded-3xl border border-[#D3E3ED] bg-white p-5 sm:p-6">
+          <h2 className="mb-5 text-base font-semibold text-[#183D5B]">
+            내 프로필
+          </h2>
+
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#E3F0F8] text-[#2F678F] sm:h-20 sm:w-20">
+              {profile.image ? (
+                <img
+                  src={profile.image}
+                  alt="프로필 사진"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <Icon name="user" size={32} />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <h3 className="break-words text-xl font-semibold text-[#183D5B]">
+                {profile.nickname}
+              </h3>
+              <p className="mt-1 break-all text-sm text-[#7890A1]">
+                {profile.email}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="outline-btn"
+              onClick={onEditProfile}
+            >
+              프로필 수정
+            </button>
+          </div>
+        </section>
+
+        {/* 보관함 */}
+        <button
+          type="button"
+          className="archive-banner w-full text-left"
+          onClick={onOpenArchive}
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E3F0F8] text-[#2F678F]">
+            <Icon name="archive" />
+          </span>
+
+          <span className="flex-1">
+            <strong className="block text-lg text-[#204E70]">
+              보관함
+            </strong>
+            <small className="mt-1 block text-[#7890A1]">
+              저장한 날짜 {savedCount}개
+            </small>
+          </span>
+
+          <Icon name="chevron" />
+        </button>
+
+        {/* 계정 설정 */}
+        <button
+          type="button"
+          className="archive-banner w-full text-left"
+          onClick={onOpenSettings}
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#E3F0F8] text-[#2F678F]">
+            <Icon name="settings" />
+          </span>
+
+          <span className="flex-1">
+            <strong className="block text-lg text-[#204E70]">
+              계정 설정
+            </strong>
+            <small className="mt-1 block text-[#7890A1]">
+              계정 정보 관리
+            </small>
+          </span>
+
+          <Icon name="chevron" />
+        </button>
+      </div>
+    </main>
+  );
+}
+
+
+function AccountSettingsPage({
+  profile,
+  onBack,
+}: {
+  profile: Profile;
+  onBack: () => void;
+}) {
+  return (
+    <main className="mx-auto min-h-[calc(100vh-80px)] max-w-6xl px-5 py-6 sm:px-8 sm:py-10">
       <button
         type="button"
-        className="archive-banner mt-8 w-full text-left"
-        onClick={onOpenArchive}
+        onClick={onBack}
+        className="mb-5 flex items-center gap-2 text-sm font-semibold text-[#456B84]"
       >
-        <span className="grid h-12 w-12 place-items-center rounded-full bg-[#E3F0F8] text-[#2F678F]">
-          <Icon name="archive" />
+        <span className="rotate-180">
+          <Icon name="chevron" size={18} />
         </span>
-
-        <span className="flex-1">
-          <strong className="block text-lg text-[#204E70]">
-            보관함
-          </strong>
-
-          <small className="mt-1 block text-[#7890A1]">
-            저장한 날짜 {savedCount}개
-          </small>
-        </span>
-
-        <Icon name="chevron" />
+        마이페이지
       </button>
+
+      <h1 className="font-serif text-4xl font-semibold tracking-[-0.04em] text-[#183D5B] sm:text-5xl">
+        계정 설정
+      </h1>
+
+      <div className="mt-8 space-y-4">
+        <section className="rounded-3xl border border-[#D3E3ED] bg-white p-5">
+          <h2 className="font-semibold text-[#204E70]">
+            이메일
+          </h2>
+          <p className="mt-2 break-all text-sm text-[#7890A1]">
+            {profile.email}
+          </p>
+        </section>
+
+        <button
+          type="button"
+          disabled
+          className="archive-banner w-full text-left disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+        >
+          <span className="flex-1 font-semibold">
+            비밀번호 변경
+          </span>
+          <Icon name="chevron" />
+        </button>
+
+        <button
+          type="button"
+          disabled
+          className="archive-banner w-full text-left text-red-600 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+        >
+          <span className="flex-1 font-semibold">
+            회원 탈퇴
+          </span>
+          <Icon name="chevron" />
+        </button>
+
+        <p className="text-xs text-[#7890A1]">
+          계정 관리 기능은 인증 연동 후 사용할 수 있습니다.
+        </p>
+      </div>
     </main>
   );
 }
@@ -393,6 +540,168 @@ function ArchivePage({
         {saved.length === 0 && <div className="col-span-full rounded-3xl border border-dashed border-[#BCD2E0] py-20 text-center text-[#7891A3]">아직 저장한 날짜가 없어요.</div>}
       </div>
     </main>
+  );
+}
+
+
+function ProfileModal({
+  profile,
+  onClose,
+  onSave,
+}: {
+  profile: Profile;
+  onClose: () => void;
+  onSave: (profile: Profile) => void;
+}) {
+  const [nickname, setNickname] = useState(profile.nickname);
+  const [image, setImage] = useState(profile.image);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setError("이미지 파일만 첨부할 수 있어요.");
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError("5MB 이하의 이미지를 선택해 주세요.");
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setImage(String(reader.result));
+      setError("");
+    };
+
+    reader.onerror = () => {
+      setError("이미지를 불러오지 못했어요.");
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  return (
+    <div className="modal-backdrop" onClick={onClose}>
+      <form
+        className="modal max-w-md"
+        role="dialog"
+        aria-modal="true"
+        aria-label="프로필 수정"
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={(e) => {
+          e.preventDefault();
+
+          if (!nickname.trim()) {
+            setError("닉네임을 입력해 주세요.");
+            return;
+          }
+
+          onSave({
+            ...profile,
+            nickname: nickname.trim(),
+            image,
+          });
+
+          onClose();
+        }}
+      >
+        <button
+          type="button"
+          className="modal-close"
+          onClick={onClose}
+          aria-label="닫기"
+        >
+          <Icon name="close" />
+        </button>
+
+        <h2 className="font-serif text-3xl font-semibold text-[#183D5B]">
+          프로필 수정
+        </h2>
+
+        <div className="my-6 flex flex-col items-center gap-4">
+          <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full bg-[#E3F0F8] text-[#2F678F]">
+            {image ? (
+              <img
+                src={image}
+                alt="프로필 사진 미리보기"
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Icon name="user" size={40} />
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            <label className="outline-btn cursor-pointer">
+              사진 변경
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageChange}
+              />
+            </label>
+
+            <button
+              type="button"
+              className="text-xs text-[#7890A1] disabled:opacity-40"
+              disabled={!image}
+              onClick={() => setImage(undefined)}
+            >
+              사진 삭제
+            </button>
+          </div>
+        </div>
+
+        <label className="field">
+          <span>닉네임</span>
+          <input
+            type="text"
+            value={nickname}
+            maxLength={20}
+            onChange={(e) => setNickname(e.target.value)}
+            autoFocus
+          />
+        </label>
+
+        <label className="field mt-4">
+          <span>이메일</span>
+          <input
+            type="email"
+            value={profile.email}
+            readOnly
+            className="bg-[#F1F7FB] text-[#7890A1]"
+          />
+        </label>
+
+        {error && (
+          <p role="alert" className="mt-3 text-sm text-red-500">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          className="primary-btn mt-6 w-full"
+        >
+          저장하기
+        </button>
+      </form>
+    </div>
   );
 }
 
@@ -555,12 +864,18 @@ function DetailModal({ item, onClose }: { item: SavedDate; onClose: () => void }
 
 export default function App() {
   const [page, setPage] = useState<
-    "home" | "mypage" | "archive"
+  "home" | "mypage" | "archive" | "settings"
   >("home");
 
   const [loggedIn, setLoggedIn] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
   const [detail, setDetail] = useState<SavedDate | null>(null);
+  const [profile, setProfile] = useState<Profile>({
+    nickname: "사용자",
+    email: "demo@example.com",
+  });
+
+const [profileOpen, setProfileOpen] = useState(false);
 
   const [saved, setSaved] = useState<SavedDate[]>(() => {
     try {
@@ -603,6 +918,7 @@ export default function App() {
     if (loggedIn) {
       setLoggedIn(false);
       setDetail(null);
+      setProfileOpen(false);
       setPage("home");
     } else {
       setLoginOpen(true);
@@ -610,7 +926,9 @@ export default function App() {
   };
 
   const isMyPage =
-    page === "mypage" || page === "archive";
+    page === "mypage" ||
+    page === "archive" ||
+    page === "settings";;
 
   const content =
     page === "home" ? (
@@ -622,7 +940,15 @@ export default function App() {
     ) : page === "mypage" ? (
       <MyPage
         savedCount={saved.length}
+        profile={profile}
         onOpenArchive={() => setPage("archive")}
+        onOpenSettings={() => setPage("settings")}
+        onEditProfile={() => setProfileOpen(true)}
+      />
+    ) : page === "settings" ? (
+      <AccountSettingsPage
+        profile={profile}
+        onBack={() => setPage("mypage")}
       />
     ) : (
       <ArchivePage
@@ -717,6 +1043,15 @@ export default function App() {
             setLoggedIn(true);
             setLoginOpen(false);
           }}
+        />
+      )}
+
+      {/* 프로필 수정 모달 */}
+      {loggedIn && profileOpen && (
+        <ProfileModal
+          profile={profile}
+          onClose={() => setProfileOpen(false)}
+          onSave={setProfile}
         />
       )}
 
